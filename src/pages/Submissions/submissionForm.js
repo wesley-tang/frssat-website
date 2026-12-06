@@ -261,7 +261,7 @@ export default function SubmissionForm() {
 			<div className="container-fluid" style={{ maxWidth: 970 + 'px' }}>
 				<p align="left">
 					Congratulations on finishing your beautiful artwork! Please upload your art to a private site such as
-					&nbsp;<a href={"https://imgur.com/upload"}>https://imgur.com/upload</a>&nbsp;
+					&nbsp;<a href={"https://filegarden.com/"}>https://filegarden.com/</a>&nbsp;
 					and copy the link to the image in order to keep the element of surprise!
 					NOTE: PLEASE <strong>DO NOT USE DISCORD</strong>. Discord has discontinued perma-links to images.
 					<br /><br />
@@ -443,7 +443,7 @@ export default function SubmissionForm() {
 						</div>
 
 						<div id="note-field" style={{ paddingTop: 2 + '%' }}>
-							<p align="left" style={{ paddingBottom: 1 + '%' }}><strong>Private Note</strong> (Optional)</p>
+							<p align="left" style={{ paddingBottom: 1 + '%' }}><strong>Private Note to Organizers</strong> (Optional)</p>
 							<TextField
 								id="outlined-basic"
 								label="Private Note to Organizers"
