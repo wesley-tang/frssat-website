@@ -28,6 +28,15 @@ import ImageCarousel from "../../components/ImageCarousel";
 
 const ACCEPTED_FILE_TYPES = ["apng", "avif", "gif", "jpeg", "jpg", "png", "svg", "webp"];
 
+function getStoredSubmissions() {
+	try {
+		const parsed = JSON.parse(localStorage.getItem("submissions"));
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+
 export default function SubmissionForm() {
 	const { activeEvent } = useContext(EventContext);
 	const submissionUuidToLoad = useSelector(state => state.formState.uuid);
@@ -183,19 +192,29 @@ export default function SubmissionForm() {
 				setState(prev => ({ ...prev, loadingSubmit: true }));
 				const submissionUuid = state.uuid || submissionUuidToLoad;
 				axios.put(`/api/submit?uuid=${submissionUuid}`, payload).then(() => {
-					// Update local storage if we still use it for history?
-					// Maybe just rely on the UUID.
-					let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
-					let existingSub = submissions.find(s => s.uuid === state.uuid);
-					if (existingSub) {
-						existingSub.imageUrl = state.imageUrl;
-						localStorage.setItem("submissions", JSON.stringify(submissions));
+					try {
+						const submissions = getStoredSubmissions();
+						const existingSub = submissions.find(s => s && s.uuid === submissionUuid);
+						if (existingSub) {
+							existingSub.imageUrl = state.imageUrl;
+							localStorage.setItem("submissions", JSON.stringify(submissions));
+						}
+					} catch (storageErr) {
+						console.warn("Failed to update local submissions history:", storageErr);
 					}
 
 					setState(prev => ({
 						...prev,
-						alertMessage: "Submission updated! To edit this submission again, use the code: " + state.uuid,
+						alertMessage: "Submission updated! To edit this submission again, use the code: " + submissionUuid,
 						submitted: true,
+						loadingSubmit: false,
+						alertOpen: true
+					}));
+				}).catch((err) => {
+					console.warn(err);
+					setState(prev => ({
+						...prev,
+						alertMessage: "Submission failed! :(\nError:\n" + (err.response?.data?.error || err.message),
 						loadingSubmit: false,
 						alertOpen: true
 					}));
@@ -206,9 +225,13 @@ export default function SubmissionForm() {
 				payload.uuid = uuid;
 
 				axios.post("/api/submit", payload).then(() => {
-					let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
-					submissions.push({ "uuid": uuid, "imageUrl": state.imageUrl, "eventId": activeEvent._id });
-					localStorage.setItem("submissions", JSON.stringify(submissions));
+					try {
+						const submissions = getStoredSubmissions();
+						submissions.push({ "uuid": uuid, "imageUrl": state.imageUrl, "eventId": activeEvent?._id });
+						localStorage.setItem("submissions", JSON.stringify(submissions));
+					} catch (storageErr) {
+						console.warn("Failed to save submission to local history:", storageErr);
+					}
 
 					setState(prev => ({
 						...prev,
