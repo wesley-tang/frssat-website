@@ -50,7 +50,12 @@ export default function Submissions() {
 	}
 
 	useEffect(() => {
-		let submissions = JSON.parse(localStorage.getItem("submissions"));
+		let submissions = null;
+		try {
+			submissions = JSON.parse(localStorage.getItem("submissions"));
+		} catch {
+			submissions = [];
+		}
 
 		if (submissions !== null && activeEvent) {
 			setExistingSubmissions(true);
@@ -59,7 +64,7 @@ export default function Submissions() {
 				submissions = [];
 			}
 			// Filter by active event ID
-			submissions = submissions.filter((submission) => submission.eventId === activeEvent._id);
+			submissions = submissions.filter((submission) => submission && submission.eventId === activeEvent._id);
 			localStorage.setItem("submissions", JSON.stringify(submissions));
 
 			let submissionCardsTemp = [];
